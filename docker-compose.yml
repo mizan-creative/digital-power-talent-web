@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: dpt-web-db
+    environment:
+      POSTGRES_USER: dpt
+      POSTGRES_PASSWORD: dpt
+      POSTGRES_DB: dpt_web
+    ports: ["5432:5432"]
+    volumes: [dpt_pgdata:/var/lib/postgresql/data]
+volumes: { dpt_pgdata: {} }

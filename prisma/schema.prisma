@@ -1,0 +1,304 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+enum PriceUnit {
+  PER_BULAN
+  PER_PROYEK
+  SEKALI_BAYAR
+  HUBUNGI_KAMI
+}
+
+enum LeadStatus {
+  BARU
+  DIHUBUNGI
+  SELESAI
+  BATAL
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  services    Service[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Service {
+  id          String          @id @default(cuid())
+  categoryId  String
+  category    ServiceCategory @relation(fields: [categoryId], references: [id])
+  name        String
+  slug        String          @unique
+  summary     String
+  description String?
+  price       Int?
+  priceUnit   PriceUnit       @default(HUBUNGI_KAMI)
+  isFeatured  Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  sortOrder   Int             @default(0)
+  features    ServiceFeature[]
+  leadServices LeadService[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([categoryId, isActive, sortOrder])
+}
+
+model ServiceFeature {
+  id        String  @id @default(cuid())
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  label     String
+  sortOrder Int     @default(0)
+
+  @@index([serviceId, sortOrder])
+}
+
+model Partner {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  logoUrl        String?
+  website        String?
+  marqueeRow     Int      @default(1)
+  sortOrder      Int      @default(0)
+  permissionNote String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, marqueeRow, sortOrder])
+}
+
+model Statistic {
+  id         String   @id @default(cuid())
+  label      String   @unique
+  value      String
+  sortOrder  Int      @default(0)
+  isVerified Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String   @unique
+  answer    String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JobOpening {
+  id          String    @id @default(cuid())
+  title       String
+  department  String?
+  location    String?
+  type        String?
+  description String
+  requirements String?
+  deadline    DateTime?
+  applyUrl    String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  position  String
+  bio       String?
+  photoUrl  String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  organization String?
+  email     String?
+  whatsapp  String
+  subject   String?
+  message   String
+  services  LeadService[]
+  status    LeadStatus @default(BARU)
+  adminNote String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model LeadService {
+  leadId    String
+  lead      Lead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+  quantity  Int     @default(1)
+
+  @@id([leadId, serviceId])
+  @@index([serviceId])
+}
+
+model SiteSetting {
+  id            String   @id @default("main")
+  companyName   String
+  tagline       String?
+  email         String?
+  phone         String?
+  whatsapp      String?
+  address       String?
+  operatingHours String?
+  instagramUrl  String?
+  mapsUrl       String?
+  vision        String?
+  missions      String[] @default([])
+  values        String[] @default([])
+  linkedinUrl   String?
+  twitterUrl    String?
+  youtubeUrl    String?
+  updatedAt     DateTime @updatedAt
+}
+
+model SecuritySetting {
+  id                       String   @id @default("main")
+  rateLimitEnabled         Boolean
+  loginMaxAttempts         Int
+  loginWindowSeconds       Int
+  loginBlockSeconds        Int
+  leadMaxAttempts          Int
+  leadWindowSeconds        Int
+  leadBlockSeconds         Int
+  updatedById              String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model RateLimitBucket {
+  id           String    @id @default(cuid())
+  keyHash      String
+  action       String
+  windowStart  DateTime
+  attempts     Int       @default(0)
+  blockedUntil DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([keyHash, action])
+  @@index([action, blockedUntil])
+  @@index([updatedAt])
+}
+model Article {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String?
+  content     String
+  coverUrl    String?
+  authorName  String?
+  status      String    @default("DRAFT")
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  url       String
+  altText   String?
+  purpose   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HeroSetting {
+  id        String   @id @default("main")
+  title     String?
+  subtitle  String?
+  imageUrl  String?
+  imageAlt  String?
+  ctaLabel  String?
+  ctaUrl    String?
+  updatedAt DateTime @updatedAt
+}
+
+model AppearanceSetting {
+  id              String   @id @default("main")
+  logoUrl         String?
+  faviconUrl      String?
+  primaryColor    String?
+  accentColor     String?
+  backgroundColor String?
+  defaultTheme    String   @default("light")
+  headerConfig    Json?
+  footerConfig    Json?
+  menuConfig      Json?
+  sectionConfig   Json?
+  updatedAt       DateTime @updatedAt
+}
+
+model ChatbotSetting {
+  id                String   @id @default("main")
+  isEnabled         Boolean  @default(false)
+  greeting          String?
+  systemInstruction String?
+  knowledge         String?
+  fallbackMessage   String?
+  updatedAt         DateTime @updatedAt
+}
+
+model ContentTranslation {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  locale     String
+  field      String
+  value      String
+  updatedAt  DateTime @updatedAt
+
+  @@unique([entityType, entityId, locale, field])
+  @@index([locale, entityType])
+}
+
+model Payment {
+  id               String   @id @default(cuid())
+  provider         String
+  providerRef      String?  @unique
+  amount           Int
+  currency         String   @default("IDR")
+  status           String   @default("PENDING")
+  customerName     String?
+  customerEmail    String?
+  customerWhatsapp String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

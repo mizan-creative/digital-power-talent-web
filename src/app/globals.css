@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+:root{
+  --brand-green:#0a8a3c; --brand-green-dark:#066b2e; --brand-green-soft:#e6f5ec;
+  --green-deep:#053d22; --mint:#cdeeda; --mint-soft:#eef8f1;
+  --brand-red:#c1272d; --brand-red-dark:#8f1d22; --brand-red-soft:#fbecec;
+  --coral:#e86a5e; --warm:#e8833a; --warm-soft:#fdf3e7; --paper:#fffdf8;
+  --ink:#14201a; --muted:#4c5a52;
+  --bg:#ffffff; --surface:#f7faf8; --line:#dde7e0;
+  --phi:1.618; --text-xs:10px; --text-base:16px; --text-md:26px; --text-lg:42px; --text-hero:68px;
+  --space-1:10px; --space-2:16px; --space-3:26px; --space-4:42px; --space-5:68px; --radius:16px;
+}
+.dark{ --ink:#eef5f0; --muted:#a9bcb1; --bg:#0c130f; --surface:#121c16; --line:#24352b;
+  --brand-green:#2fbf71; --brand-green-dark:#25a35e; --brand-green-soft:#14301f; --brand-red:#e05252; --brand-red-soft:#33181a;
+  --green-deep:#0a2e1a; --mint:#1d4a30; --mint-soft:#10241a; --coral:#e86a5e; --warm:#e8a05c; --warm-soft:#2b1f14; --paper:#0e1511; }
+@theme inline{
+  --color-brand:var(--brand-green); --color-brand-dark:var(--brand-green-dark);
+  --color-brand-soft:var(--brand-green-soft); --color-accent:var(--brand-red);
+  --color-accent-soft:var(--brand-red-soft); --color-ink:var(--ink); --color-muted:var(--muted);
+  --color-bg:var(--bg); --color-surface:var(--surface); --color-line:var(--line);
+  --font-display:var(--font-poppins); --font-sans:var(--font-inter);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-inter),system-ui,sans-serif;font-size:var(--text-base);line-height:1.618}
+h1,h2,h3,.font-display{font-family:var(--font-poppins),system-ui,sans-serif;line-height:1.18}
+:focus-visible{outline:3px solid var(--brand-green);outline-offset:2px;border-radius:4px}
+.container-dpt{width:min(1240px,100% - 40px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 26px;border-radius:999px;font-family:var(--font-poppins);font-weight:600;transition:transform .25s ease,background .25s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--brand-green);color:#fff}.btn-primary:hover{background:var(--brand-green-dark)}
+.btn-outline{border:1px solid var(--line);color:var(--ink);background:transparent}
+.btn-accent{background:var(--brand-red);color:#fff}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgb(10 60 30/.05);transition:transform .3s ease,box-shadow .3s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgb(10 60 30/.09)}
+.eyebrow{display:flex;align-items:center;gap:10px;letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--brand-green)}
+.eyebrow::before{content:"";width:26px;height:3px;border-radius:99px;background:var(--brand-red);flex:none}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:16px;width:max-content;animation:marquee 55s linear infinite;padding-block:8px}
+.marquee-track.reverse{animation-direction:reverse}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:var(--bg);color:var(--ink)}
+label{font-weight:600;font-size:14px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .marquee-track{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .btn,.card{transition:none}
+}
+
+/* --- Gabungan v14: bab hero, kartu sorotan, motif, glitch ringan --- */
+.chapter-headline{animation:chapter-in .78s cubic-bezier(.22,1,.36,1) both}
+.chapter-body{animation:chapter-in .78s .1s cubic-bezier(.22,1,.36,1) both}
+@keyframes chapter-in{0%{opacity:.25;transform:translateY(46px);clip-path:inset(0 0 100% 0);text-shadow:2px 0 rgb(224 52 60/.45),-2px 0 rgb(47 191 113/.45)}55%{text-shadow:1px 0 rgb(224 52 60/.25),-1px 0 rgb(47 191 113/.25)}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0);text-shadow:none}}
+.chapter-logo{transition:transform .35s ease-out;will-change:transform}
+.highlight-card{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
+.highlight-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 26px 60px rgb(7 40 22/.28)}
+.highlight-card .motif{position:absolute;inset:0;opacity:.55;transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .45s ease}
+.highlight-card:hover .motif{transform:scale(1.1) rotate(1.5deg);opacity:.8}
+.highlight-meta{opacity:.75;transform:translateY(4px);transition:opacity .4s ease,transform .4s ease}
+.highlight-card:hover .highlight-meta,.highlight-card:focus-visible .highlight-meta{opacity:1;transform:none}
+.motif-rings{background:repeating-radial-gradient(circle at 78% 26%,transparent 0 26px,rgb(255 255 255/.35) 26px 28px)}
+.motif-wave{background:repeating-linear-gradient(115deg,transparent 0 34px,rgb(255 255 255/.28) 34px 36px)}
+.motif-window{background:linear-gradient(rgb(255 255 255/.30) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.30) 1px,transparent 1px);background-size:52px 52px;background-position:70% 0}
+.motif-stairs{background:repeating-conic-gradient(from 0deg at 82% 18%,rgb(255 255 255/.30) 0 12deg,transparent 12deg 30deg)}
+@media (prefers-reduced-motion:reduce){
+  .chapter-headline,.chapter-body{animation:none}
+  .highlight-card,.highlight-card .motif,.chapter-logo{transition:none}
+}
+
+/* --- Poles 2027-01-01: lebih berwarna, lebih rapi, kurang terasa AI --- */
+::selection{background:var(--mint);color:var(--green-deep)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn .arr{display:inline-block;transition:transform .25s ease}
+.btn:hover .arr,.link-arrow:hover .arr{transform:translateX(4px)}
+.link-arrow{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--coral);text-decoration-thickness:2px}
+.link-arrow .arr{display:inline-block;transition:transform .25s ease}
+.nav-link{position:relative;padding-block:6px}
+.nav-link::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;border-radius:99px;background:var(--brand-red);transition:width .3s ease}
+.nav-link:hover::after,.nav-link:focus-visible::after{width:100%}
+.hero-paper{background:var(--paper)}
+.dot-grid{background-image:radial-gradient(rgb(10 138 60/.14) 1.6px,transparent 1.7px);background-size:26px 26px}
+.section-mint{background:var(--mint-soft)}
+.section-warm{background:var(--warm-soft)}
+.section-deep{background:var(--green-deep);color:#fff}
+.chip-num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;font-family:var(--font-poppins);font-weight:700}
+.tone-green{background:var(--brand-green-soft);color:var(--brand-green-dark)}
+.tone-red{background:var(--brand-red-soft);color:var(--brand-red)}
+.tone-warm{background:var(--warm-soft);color:#9a5518}
+.dark .tone-warm{color:var(--warm)}
+.service-card{border-top:5px solid var(--brand-green)}
+.service-card.tone-b{border-top-color:var(--brand-red)}
+.service-card.tone-c{border-top-color:var(--warm)}
+.partner-chip{border:1px solid var(--line);transition:transform .3s ease}
+.partner-chip:hover{transform:translateY(-3px) rotate(-.6deg)}
+.chapter-accent{transition:color .5s ease}
+@media (prefers-reduced-motion:reduce){.nav-link::after,.btn .arr,.link-arrow .arr,.partner-chip{transition:none}.partner-chip:hover{transform:none}}
